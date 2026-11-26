@@ -1782,11 +1782,11 @@ function show(v) {
   VIEW = v;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   document.querySelectorAll('section.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
-  const sec = $('v-' + v); $('pageTitle').textContent = sec.dataset.title; $('pageSub').textContent = sec.dataset.sub; window.scrollTo(0, 0);
+  const sec = $('v-' + v); $('pageTitle').textContent = sec.dataset.title; $('pageSub').textContent = sec.dataset.sub;
   if (Rhy.running) Rhy.stop(false); if (Mus.running) Mus.stop(false);
   ({ melodica: () => Mel.draw(), escalas: () => Esc.draw(), ritmica: () => Rhy.draw(), musical: () => Mus.draw(), auditiva: () => Aud.draw() })[v]();
 }
-document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { show(b.dataset.v); window.scrollTo(0, 0); });
 document.addEventListener('keydown', e => {
   if (e.repeat || ['INPUT', 'SELECT'].includes(document.activeElement.tagName) && e.code !== 'Space') return;
   if (VIEW === 'ritmica') {
@@ -1796,7 +1796,18 @@ document.addEventListener('keydown', e => {
     if (!Rhy.rh.single && e.code === 'KeyF' && B('izq')) Rhy.tap('izq', B('izq'));
   } else if (VIEW === 'musical') { const B = r => $('uTaps').querySelector(`button[data-r="${r}"]`); if (e.code === 'KeyJ' && B('der')) Mus.tap('der', B('der')); if (e.code === 'KeyF' && B('izq')) Mus.tap('izq', B('izq')); }
 });
-let _rt; window.addEventListener('resize', () => { clearTimeout(_rt); _rt = setTimeout(() => show(VIEW), 200); });
+// Al cambiar el tamaño: sólo redibujar si cambió el ANCHO (en el celular, la barra del navegador cambia
+// la altura al hacer scroll). Nunca mover el scroll ni cortar un ejercicio en curso.
+let _rt, _lastW = window.innerWidth;
+window.addEventListener('resize', () => {
+  clearTimeout(_rt);
+  _rt = setTimeout(() => {
+    if (Math.abs(window.innerWidth - _lastW) < 8) return;
+    _lastW = window.innerWidth;
+    if (Rhy.running || Mus.running) return;               // no redibujar a mitad de un ejercicio con tiempo
+    ({ melodica: () => Mel.draw(), escalas: () => Esc.draw(), ritmica: () => Rhy.draw(), musical: () => Mus.draw(), auditiva: () => Aud.draw() })[VIEW]();
+  }, 250);
+});
 Mel.init(); Esc.init(); Rhy.init(); Mus.init(); Aud.init();
 // relleno violeta de los deslizadores, como en el diseño
 function paintRange(el) { const p = (el.value - el.min) / (el.max - el.min) * 100; el.style.setProperty('--p', p + '%'); }
