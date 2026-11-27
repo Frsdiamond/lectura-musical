@@ -1237,7 +1237,7 @@ function fillTonicSelect(sel, def = 'C') { sel.innerHTML = TONICS.map(t => { con
 function makeSinger(p, cfg) {
   const id = s => $(p + s), has = s => !!$(p + s);
   const S = {
-    ex: null, idx: 0, st: [], first: [], listening: false, hold: null, badT: null, t0: 0, info: null, tol: cfg.tol || 'i', release: false, relRms: 0,
+    ex: null, idx: 0, st: [], first: [], listening: false, hold: null, badT: null, t0: 0, info: null, tol: cfg.tol || 'p', release: false, relRms: 0,
     init() {
       cfg.setup && cfg.setup(S);
       makeSeg(id('Tol'), TOLS, S.tol, k => { S.tol = k; UI.meter(id('Meter'), null, TOLS[k].c); });
@@ -1336,9 +1336,10 @@ function makeSinger(p, cfg) {
       if (nx) { S.st[S.idx] = 'cur'; S.draw(); S.feedback(null); return; }
       S.draw(); S.listening = false; drawCompass(S.info, 0, null);
       id('Start').innerHTML = '🎤 Empezar a cantar'; id('Start').className = 'btn go';
-      const good = S.first.filter(Boolean).length, N = S.first.length, secs = Math.round(AudioEng.now() - S.t0);
+      // Principiante: si todas terminaron en verde, cuenta completo. Intermedio/Experto: sólo vale el primer intento.
+      const strict = S.tol !== 'p', N = S.first.length, good = strict ? S.first.filter(Boolean).length : N, secs = Math.round(AudioEng.now() - S.t0);
       cfg.onDone && cfg.onDone(S, good, N);
-      id('Result').innerHTML = `<div class="big">${good} / ${N}</div>notas afinadas al primer intento · ${secs} s · ${TOLS[S.tol].name}` + (S.ex.label ? `<br>Era: <b>${S.ex.label}</b>` : '') + (cfg.sessionText ? '<br>' + cfg.sessionText() : '') + '<br>Apretá «' + (cfg.nextLabel || 'Nueva melodía') + '» para seguir.';
+      id('Result').innerHTML = `<div class="big">${good} / ${N}</div>${strict ? 'notas afinadas al primer intento' : '¡Todas las notas afinadas!'} · ${secs} s · ${TOLS[S.tol].name}` + (S.ex.label ? `<br>Era: <b>${S.ex.label}</b>` : '') + (cfg.sessionText ? '<br>' + cfg.sessionText() : '') + '<br>Apretá «' + (cfg.nextLabel || 'Nueva melodía') + '» para seguir.';
       UI.arrow(id('Arrow'), 0, 1); id('Fb').textContent = '¡Completo!'; id('FbSub').textContent = '';
     }
   };
@@ -1423,8 +1424,8 @@ const Aud = makeSinger('a', {
     $('aReg').onchange = () => { store.set('reg', $('aReg').value); $('aClef').value = 'auto'; S.newEx(true); };
     $('aClef').onchange = () => { if (syncRegToClef($('aReg'), $('aClef').value)) S.newEx(true); else S.draw(); };
   },
-  onDone(S) { S.total++; if (S.first.every(Boolean) && !S.shown) S.ok++; },
-  sessionText: () => `Aciertos al primer intento en esta sesión: <b>${Aud.ok} / ${Aud.total}</b>`,
+  onDone(S) { S.total++; if ((S.tol === 'p' || S.first.every(Boolean)) && !S.shown) S.ok++; },
+  sessionText: () => `Aciertos en esta sesión: <b>${Aud.ok} / ${Aud.total}</b>`,
   gen(S) {
     // evitar repetir el mismo ejercicio que el anterior
     for (let k = 0; k < 30; k++) { const ex = genEar(S.type, S.diff, $('aReg').value); if (ex.key !== S.lastKey) { S.lastKey = ex.key; return ex; } }
