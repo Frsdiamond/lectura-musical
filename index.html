@@ -4,7 +4,7 @@ VexFlow 4.2.2 — Copyright (c) 2010 Mohit Muthanna Cheppudira — MIT License.
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
 Bravura music font — (c) Steinberg Media Technologies, SIL Open Font License 1.1.
 -->
-<!-- (c) 2026 Federico — Lectura Musical — Todos los derechos reservados. Prohibida su copia o distribucion sin autorizacion. -->
+<!-- (c) 2026 StudioNooN — Lectura Musical — Todos los derechos reservados. Prohibida su copia o distribucion sin autorizacion. -->
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -222,6 +222,18 @@ body.gated{overflow:hidden}
 #trialBar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:14px;
   background:rgba(124,92,240,.16);border-top:1px solid var(--panel-b);backdrop-filter:blur(10px);padding:9px 14px;font-size:13px;color:var(--ink)}
 #trialBar button{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;padding:7px 13px;border-radius:10px;font-size:13px;cursor:pointer}
+
+/* ===== Armonía: campo armónico ===== */
+.ha-grid{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
+.ha-ch{flex:1 1 92px;min-width:84px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:rgba(167,139,250,.08);border:1px solid var(--panel-b);border-radius:12px;padding:10px 6px;cursor:pointer;color:var(--ink);font-family:inherit}
+.ha-ch:hover{border-color:var(--accent)}
+.ha-rom{font-size:12px;color:var(--muted);font-style:italic}
+.ha-sym{font-size:17px;font-weight:700}
+.ha-fn{font-size:10px;letter-spacing:.3px}
+.ha-fn.T{color:var(--green)}.ha-fn.SD{color:var(--yellow)}.ha-fn.D{color:var(--accent)}
+.ha-cad-title{font-size:15px;font-weight:600;margin:14px 0 8px}
+.ha-cads{display:flex;gap:8px;flex-wrap:wrap}
 </style></head>
 <body>
 <div class="glow"></div>
@@ -237,6 +249,7 @@ body.gated{overflow:hidden}
   <button data-v="musical" role="tab" aria-selected="false"><span class="ic">♫</span>Musical</button>
   <button data-v="auditiva" role="tab" aria-selected="false"><span class="ic">◎</span>Auditiva</button>
   <button data-v="diapason" role="tab" aria-selected="false"><span class="ic">▦</span>Diapasón</button>
+  <button data-v="armonia" role="tab" aria-selected="false"><span class="ic">◈</span>Armonía</button>
   <button data-v="afinador" role="tab" aria-selected="false"><span class="ic">🎸</span>Afinador</button>
 </nav>
 <main>
@@ -452,6 +465,21 @@ body.gated{overflow:hidden}
     <div class="desc">Tocá un diagrama para escuchar el acorde, o una nota del mástil para oírla.</div>
   </div>
 </section>
+<section class="view" id="v-armonia" data-title="Armonía" data-sub="El campo armónico y las cadencias, en cualquier tonalidad">
+  <div class="card pick">
+    <div class="controls">
+      <div class="ctl"><label>Tónica</label><select id="haTonic"></select></div>
+      <div class="ctl wide"><label>Modo</label><div class="seg" id="haMode"></div></div>
+    </div>
+  </div>
+  <div class="card tight">
+    <div class="ha-grid" id="haGrid"></div>
+    <div class="desc" id="haDesc"></div>
+    <div class="ha-cad-title">Cadencias</div>
+    <div class="ha-cads" id="haCads"></div>
+    <div class="desc">Tocá un acorde para oírlo, o una cadencia para escuchar el giro completo.</div>
+  </div>
+</section>
 <section class="view" id="v-afinador" data-title="Afinador" data-sub="Afinador cromático con presets de instrumentos">
   <div class="card pick"><div class="controls"><div class="ctl wide"><label>Instrumento</label><select id="tunSel"></select></div></div></div>
   <div class="actions top"><button class="btn go" id="tunStart">🎤 Empezar a afinar</button></div>
@@ -472,7 +500,7 @@ body.gated{overflow:hidden}
   <div id="profBody"></div>
   <div class="desc">El progreso se guarda en este dispositivo, por alumno.</div>
 </div></div>
-<footer class="legal">© 2026 Federico — Todos los derechos reservados. Lectura Musical. Prohibida su copia, distribución o modificación sin autorización.
+<footer class="legal">© 2026 StudioNooN — Todos los derechos reservados. Lectura Musical. Prohibida su copia, distribución o modificación sin autorización.
 <details class="credits"><summary>Créditos y licencias</summary>
 <p>Esta aplicación usa los siguientes componentes de código abierto, con permiso de uso comercial:</p>
 <p><b>VexFlow</b> (renderizado de partituras) — © 2010 Mohit Muthanna Cheppudira. Licencia MIT.<br>
@@ -1330,7 +1358,7 @@ function genRhythm(levelN, nBars) {
 function secPerQFor(ts, bpm) { return tsDen(ts) === 8 ? 60 / bpm / 1.5 : 60 / bpm; }
 
 /* =====================================================================
-   BIBLIOTECA DE ESCALAS — tomada del relevamiento de Federico (escalas.odt)
+   BIBLIOTECA DE ESCALAS — tomada del relevamiento de StudioNooN (escalas.odt)
    Fórmulas en grados respecto de la escala mayor: b = bemol, # = sostenido.
    ===================================================================== */
 const SCALE_GROUPS = [
@@ -1872,7 +1900,7 @@ function genEar(type, diff, regKey) {
    · El conteo se guarda de forma estable en el navegador: actualizar la app
      NO reinicia la prueba (mientras la dirección del sitio sea la misma).
    · Cuando se vence la prueba, pide una clave. Cada clave se activa en el
-     primer dispositivo y no sirve en otro. Federico administra desde el panel.
+     primer dispositivo y no sirve en otro. StudioNooN administra desde el panel.
    · Tu copia: entrá una vez a  <link>#owner=TU_CODIGO  y queda siempre abierta.
    -------------------------------------------------------------------
    CONFIGURAR:
@@ -1883,7 +1911,7 @@ function genEar(type, diff, regKey) {
    ===================================================================== */
 const ACCESO_URL = '';
 const TRIAL_DAYS = 10;
-const OWNER_CODE = 'FEDE-DUENIO';
+const OWNER_CODE = 'NOON-DUENIO';
 const ACCESO_GRACIA_DIAS = 7;
 const DIA = 86400000;
 
@@ -1932,7 +1960,7 @@ const Gate = {
     if (TRIAL_DAYS > 0) {
       const left = this.trialLeft();
       if (left > 0) { this.unlock(); this.banner(left); return; }
-      this.showForm('Tu prueba de ' + TRIAL_DAYS + ' días terminó. Pedile la clave a Federico para seguir usándola.');
+      this.showForm('Tu prueba de ' + TRIAL_DAYS + ' días terminó. Pedile la clave a StudioNooN para seguir usándola.');
       return;
     }
     this.showForm('');
@@ -1952,9 +1980,9 @@ const Gate = {
   msg(reason) {
     return ({
       invalid: 'Esa clave no es válida. Revisá que esté bien escrita.',
-      revoked: 'Esta clave fue dada de baja. Escribile a Federico.',
+      revoked: 'Esta clave fue dada de baja. Escribile a StudioNooN.',
       otro_dispositivo: 'Esta clave ya está en uso en otro dispositivo. Cada clave sirve para un solo equipo.',
-      vencida: 'Esta clave venció. Escribile a Federico.',
+      vencida: 'Esta clave venció. Escribile a StudioNooN.',
       faltan_datos: 'Faltan datos. Volvé a intentar.',
       error: 'Hubo un problema al verificar. Probá de nuevo en un momento.'
     })[reason] || 'No se pudo verificar la clave. Probá de nuevo.';
@@ -1966,20 +1994,20 @@ const Gate = {
       <div class="gate-box">
         <div class="gate-logo">▦</div>
         <h1>Lectura Musical</h1>
-        <p class="gate-sub">${note ? note : 'Ingresá la clave que te pasó Federico.'}</p>
+        <p class="gate-sub">${note ? note : 'Ingresá la clave que te pasó StudioNooN.'}</p>
         <form id="gateForm" autocomplete="off">
           <input id="gateInput" type="text" placeholder="Tu clave" aria-label="Clave" autocapitalize="characters" spellcheck="false">
           <button class="btn primary" id="gateBtn" type="submit">Entrar</button>
         </form>
         <div class="gate-note" id="gateNote" aria-live="polite"></div>
-        <div class="gate-foot">© 2026 Federico — Lectura Musical</div>
+        <div class="gate-foot">© 2026 StudioNooN — Lectura Musical</div>
       </div>`;
     const input = document.getElementById('gateInput'), btn = document.getElementById('gateBtn'), n2 = document.getElementById('gateNote');
     document.getElementById('gateForm').onsubmit = async (e) => {
       e.preventDefault();
       const clave = input.value.trim(); if (!clave) return;
       if (clave === OWNER_CODE) { store.set('lm_owner', OWNER_CODE); this.unlock(); return; }   // dueño
-      if (!ACCESO_URL) { n2.textContent = 'Todavía no está activado el sistema de claves. Escribile a Federico.'; return; }
+      if (!ACCESO_URL) { n2.textContent = 'Todavía no está activado el sistema de claves. Escribile a StudioNooN.'; return; }
       btn.disabled = true; btn.textContent = 'Verificando…'; n2.textContent = '';
       try {
         const res = await this.call('activar', clave);
@@ -2244,6 +2272,98 @@ const Fret = {
     const id = $('fbScId').value, tonic = $('fbScTonic').value;
     const notes = scaleNotes(id, tonic, 'asc', 'tenor', 1).map(noteMidi);
     notes.forEach((m, i) => AudioEng.piano(m, AudioEng.now() + 0.05 + i * 0.32, 0.4, 0.5));
+  }
+};
+
+'use strict';
+/* =====================================================================
+   ARMONÍA — campo armónico y cadencias, en cualquier tonalidad.
+   Versión compacta e interactiva de la app. Usa el deletreo por grados
+   (correcto) y, para los acordes dominantes, la grafía legible.
+   ===================================================================== */
+const HQ = {
+  'M':    { sx: '',      iv: [0, 4, 7] },
+  'm':    { sx: 'm',     iv: [0, 3, 7] },
+  'maj7': { sx: 'maj7',  iv: [0, 4, 7, 11] },
+  '7':    { sx: '7',     iv: [0, 4, 7, 10] },
+  'm7':   { sx: 'm7',    iv: [0, 3, 7, 10] },
+  'm7b5': { sx: 'm7♭5',  iv: [0, 3, 6, 10] }
+};
+const HFN = { T: 'Tónica', SD: 'Subdom.', D: 'Domin.' };
+const HREAD = ['Do', 'Re♭', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
+const HMODES = {
+  mayor: {
+    name: 'Mayor',
+    chords: [
+      { deg: '1', q: 'maj7', rom: 'I', fn: 'T' }, { deg: '2', q: 'm7', rom: 'ii', fn: 'SD' },
+      { deg: '3', q: 'm7', rom: 'iii', fn: 'T' }, { deg: '4', q: 'maj7', rom: 'IV', fn: 'SD' },
+      { deg: '5', q: '7', rom: 'V', fn: 'D' }, { deg: '6', q: 'm7', rom: 'vi', fn: 'T' },
+      { deg: '7', q: 'm7b5', rom: 'vii°', fn: 'D' }
+    ],
+    desc: 'Patrón fijo en toda tonalidad: <code>Imaj7 · ii m7 · iii m7 · IV maj7 · V7 · vi m7 · vii m7♭5</code>.',
+    cad: [
+      ['Auténtica (V–I)', [{ deg: '5', q: '7' }, { deg: '1', q: 'maj7' }]],
+      ['Plagal (IV–I)', [{ deg: '4', q: 'maj7' }, { deg: '1', q: 'maj7' }]],
+      ['ii–V–I', [{ deg: '2', q: 'm7' }, { deg: '5', q: '7' }, { deg: '1', q: 'maj7' }]],
+      ['Rota (V–vi)', [{ deg: '5', q: '7' }, { deg: '6', q: 'm7' }]]
+    ]
+  },
+  menor: {
+    name: 'menor',
+    chords: [
+      { deg: '1', q: 'm7', rom: 'i', fn: 'T' }, { deg: '2', q: 'm7b5', rom: 'ii°', fn: 'SD' },
+      { deg: 'b3', q: 'maj7', rom: '♭III', fn: 'T' }, { deg: '4', q: 'm7', rom: 'iv', fn: 'SD' },
+      { deg: '5', q: '7', rom: 'V', fn: 'D' }, { deg: 'b6', q: 'maj7', rom: '♭VI', fn: 'SD' },
+      { deg: 'b7', q: '7', rom: '♭VII', fn: 'D' }
+    ],
+    desc: 'Campo de la menor natural. El <b>V7</b> (dominante funcional) proviene de la menor armónica: subir la 7ª da la sensible.',
+    cad: [
+      ['Auténtica (V–i)', [{ deg: '5', q: '7' }, { deg: '1', q: 'm7' }]],
+      ['Plagal (iv–i)', [{ deg: '4', q: 'm7' }, { deg: '1', q: 'm7' }]],
+      ['ii°–V–i', [{ deg: '2', q: 'm7b5' }, { deg: '5', q: '7' }, { deg: '1', q: 'm7' }]],
+      ['♭VII–♭VI–V', [{ deg: 'b7', q: '7' }, { deg: 'b6', q: 'maj7' }, { deg: '5', q: '7' }]]
+    ]
+  }
+};
+
+const Harmony = {
+  mode: 'mayor',
+  init() {
+    fillTonicSelect($('haTonic'), 'C'); $('haTonic').onchange = () => this.render();
+    makeSeg($('haMode'), { mayor: { name: 'Mayor' }, menor: { name: 'menor' } }, 'mayor', k => { this.mode = k; this.render(); });
+    this.render();
+  },
+  tonic() { return $('haTonic').value; },
+  pcOf(n) { return ((noteMidi(n) % 12) + 12) % 12; },
+  domReadable(n) {
+    const ugly = Math.abs(n.a) >= 2 || (n.L === 'E' && n.a === 1) || (n.L === 'B' && n.a === 1) || (n.L === 'F' && n.a === -1) || (n.L === 'C' && n.a === -1);
+    return ugly ? HREAD[this.pcOf(n)] : ES[n.L] + ACC_ES[n.a];
+  },
+  symbol(ch) {
+    const n = degreeNote(this.tonic(), ch.deg, 3);
+    const root = (ch.q === '7' || ch.q === '7b9') ? this.domReadable(n) : ES[n.L] + ACC_ES[n.a];
+    return root + HQ[ch.q].sx;
+  },
+  midis(ch) {
+    let r = noteMidi(degreeNote(this.tonic(), ch.deg, 3));
+    while (r < 52) r += 12; while (r > 64) r -= 12;
+    return HQ[ch.q].iv.map(i => r + i);
+  },
+  playChord(ch) { Pitch.muteFor(1.5); AudioEng.chord(this.midis(ch), AudioEng.now() + 0.03, 1.5); },
+  playProg(chords) {
+    Pitch.muteFor(chords.length * 0.8 + 1);
+    const t0 = AudioEng.now() + 0.05;
+    chords.forEach((ch, i) => AudioEng.chord(this.midis(ch), t0 + i * 0.8, 0.8, 0.4));
+  },
+  render() {
+    const M = HMODES[this.mode];
+    $('haGrid').innerHTML = M.chords.map(ch =>
+      `<button class="ha-ch" data-i="${M.chords.indexOf(ch)}"><span class="ha-rom">${ch.rom}</span><span class="ha-sym">${this.symbol(ch)}</span><span class="ha-fn ${ch.fn}">${HFN[ch.fn]}</span></button>`
+    ).join('');
+    $('haGrid').querySelectorAll('.ha-ch').forEach(b => b.onclick = () => this.playChord(M.chords[+b.dataset.i]));
+    $('haDesc').innerHTML = M.desc;
+    $('haCads').innerHTML = M.cad.map((c, i) => `<button class="btn blue sm" data-c="${i}">▶ ${c[0]}</button>`).join('');
+    $('haCads').querySelectorAll('[data-c]').forEach(b => b.onclick = () => this.playProg(M.cad[+b.dataset.c][1]));
   }
 };
 
@@ -2561,7 +2681,7 @@ function show(v) {
   const sec = $('v-' + v); $('pageTitle').textContent = sec.dataset.title; $('pageSub').textContent = sec.dataset.sub;
   if (Rhy.running) Rhy.stop(false); if (Mus.running) Mus.stop(false);
   if (v !== 'afinador' && typeof Tuner !== 'undefined') Tuner.stop();
-  ({ melodica: () => Mel.draw(), escalas: () => Esc.draw(), ritmica: () => Rhy.draw(), musical: () => Mus.draw(), auditiva: () => Aud.draw(), diapason: () => Fret.render(), afinador: () => {} })[v]();
+  ({ melodica: () => Mel.draw(), escalas: () => Esc.draw(), ritmica: () => Rhy.draw(), musical: () => Mus.draw(), auditiva: () => Aud.draw(), diapason: () => Fret.render(), armonia: () => Harmony.render(), afinador: () => {} })[v]();
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { show(b.dataset.v); window.scrollTo(0, 0); });
 document.addEventListener('keydown', e => {
@@ -2654,12 +2774,12 @@ const AudioSettings = {
   }
 };
 
-Gate.init(); Progress.init(); Mel.init(); Esc.init(); Rhy.init(); Mus.init(); Aud.init(); Fret.init(); Tuner.init(); AudioSettings.init();
+Gate.init(); Progress.init(); Mel.init(); Esc.init(); Rhy.init(); Mus.init(); Aud.init(); Fret.init(); Harmony.init(); Tuner.init(); AudioSettings.init();
 // relleno violeta de los deslizadores, como en el diseño
 function paintRange(el) { const p = (el.value - el.min) / (el.max - el.min) * 100; el.style.setProperty('--p', p + '%'); }
 document.querySelectorAll('input[type=range]').forEach(el => { paintRange(el); el.addEventListener('input', () => paintRange(el)); });
 show('melodica');
-window.__app = { Mel, Esc, Rhy, Mus, Aud, AudioEng, Pitch, Progress, Tuner, Fret, Gate, fbVoicings, hzToMidi, noteMidi, genMelody, genRhythm, MEL_LEVELS, RHY_LEVELS, show, attacks };
+window.__app = { Mel, Esc, Rhy, Mus, Aud, AudioEng, Pitch, Progress, Tuner, Fret, Harmony, Gate, fbVoicings, hzToMidi, noteMidi, genMelody, genRhythm, MEL_LEVELS, RHY_LEVELS, show, attacks };
 
 </script>
 </body></html>
