@@ -16,7 +16,7 @@
 .ru-speak{white-space:nowrap}
 </style>
 <script>
-/* INJERTO StudioNooN: Ampliar de armonia + circulo de quintas + lectura en voz alta (TTS). No toca el nucleo. */
+/* INJERTO StudioNooN: Ampliar de armonia + circulo de quintas + "Escuchar al profesor" (mp3 pre-generado, con respaldo de voz del dispositivo). No toca el nucleo. */
 (function(){
   if (typeof RUTA==="undefined" || typeof Harmony==="undefined") { return; }
   const RUTA_FULL = {
@@ -85,16 +85,17 @@
   }
   RUTA.forEach(function(r){ if (RUTA_FULL[r.id]) r.c2 = RUTA_FULL[r.id]; });
 
-  function _plain(h){ var t=document.createElement("div"); t.innerHTML=h; return (t.textContent||t.innerText||"").replace(/s+/g," ").trim(); }
-  function _lang(){ return document.documentElement.lang==="en" ? "en-US" : "es-ES"; }
-  function _stopTTS(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }
+  function _plain(h){ var t=document.createElement("div"); t.innerHTML=h; return (t.textContent||t.innerText||"").replace(/\s+/g," ").trim(); }
+  function _langTTS(){ return document.documentElement.lang==="en" ? "en-US" : "es-ES"; }
+  function _stopAll(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} try{ if(window.__ruAudio){ window.__ruAudio.pause(); window.__ruAudio=null; } }catch(e){} }
   function _speakLong(text, onend){
+    if(!("speechSynthesis" in window)){ onend&&onend(); return; }
     var parts = text.match(/[^.!?]+[.!?]*/g) || [text];
     var i=0;
     (function nxt(){
       if(i>=parts.length){ onend&&onend(); return; }
       var u=new SpeechSynthesisUtterance(parts[i++].trim());
-      u.lang=_lang(); u.rate=1;
+      u.lang=_langTTS(); u.rate=1;
       u.onend=nxt; u.onerror=function(){ onend&&onend(); };
       speechSynthesis.speak(u);
     })();
@@ -102,7 +103,7 @@
 
   var _open = Harmony.rutaOpen;
   Harmony.rutaOpen = function(a){
-    _stopTTS();
+    _stopAll();
     _open.call(this, a);
     try {
       var it = RUTA.find(function(d){return d.id===a;});
@@ -111,8 +112,9 @@
       if (!host || document.getElementById("haRuAmpliar")) return;
       var en = document.documentElement.lang==="en";
       var wrap = document.createElement("div");
-      wrap.innerHTML = '<div class="ru-actions"><button class="btn sm ru-ampliar" id="haRuAmpliar">'+(en?'📖 Read more':'📖 Ampliar')+'</button><button class="btn sm ru-speak" id="haRuSpeak">'+(en?'🔊 Listen':'🔊 Escuchar')+'</button></div><div class="ru-full hidden" id="haRuFull">'+it.c2+'</div>';
+      wrap.innerHTML = '<div class="ru-actions"><button class="btn sm ru-ampliar" id="haRuAmpliar">'+(en?'📖 Read more':'📖 Ampliar')+'</button><button class="btn sm ru-speak" id="haRuSpeak">'+(en?'🔊 Listen to the teacher':'🔊 Escuchar al profesor')+'</button></div><div class="ru-full hidden" id="haRuFull">'+it.c2+'</div>';
       host.appendChild(wrap);
+
       var btnA=document.getElementById("haRuAmpliar"), f=document.getElementById("haRuFull");
       btnA.onclick=function(){
         var hid=f.classList.toggle("hidden");
@@ -120,16 +122,25 @@
         btnA.textContent=hid?(e2?'📖 Read more':'📖 Ampliar'):(e2?'📕 Collapse':'📕 Contraer');
         if(!hid) f.scrollIntoView({behavior:"smooth",block:"nearest"});
       };
+
       var sp=document.getElementById("haRuSpeak");
-      if (sp && ("speechSynthesis" in window)) {
-        sp.onclick=function(){
-          var e3=document.documentElement.lang==="en";
-          var idle=e3?'🔊 Listen':'🔊 Escuchar', playing=e3?'⏹ Stop':'⏹ Detener';
-          if (speechSynthesis.speaking || speechSynthesis.pending) { _stopTTS(); sp.textContent=idle; return; }
-          sp.textContent=playing;
-          _speakLong(_plain(it.c2), function(){ sp.textContent=idle; });
-        };
-      } else if (sp) { sp.style.display="none"; }
+      sp.onclick=function(){
+        var e3=document.documentElement.lang==="en";
+        var idle=e3?'🔊 Listen to the teacher':'🔊 Escuchar al profesor';
+        var stop=e3?'⏸ Stop':'⏸ Detener';
+        // ya sonando -> parar
+        if ((window.__ruAudio && !window.__ruAudio.paused) || (window.speechSynthesis && (speechSynthesis.speaking||speechSynthesis.pending))) {
+          _stopAll(); sp.textContent=idle; return;
+        }
+        var fellBack=false;
+        function fallback(){ if(fellBack)return; fellBack=true; sp.textContent=stop; _speakLong(_plain(it.c2), function(){ sp.textContent=idle; }); }
+        var au=new Audio("audio/"+a+".mp3");
+        window.__ruAudio=au;
+        au.onended=function(){ sp.textContent=idle; };
+        au.onerror=fallback;
+        sp.textContent=stop;
+        au.play().then(function(){ sp.textContent=stop; }).catch(fallback);
+      };
     } catch(e){}
   };
 })();
