@@ -85,6 +85,11 @@
   }
   RUTA.forEach(function(r){ if (RUTA_FULL[r.id]) r.c2 = RUTA_FULL[r.id]; });
 
+  // Nombres de archivo de audio: campoM/campom difieren solo por mayuscula, y Mac no las distingue.
+  // Se les da un nombre distinto de verdad. Cualquier otra leccion usa su id tal cual.
+  var _AUMAP = { campoM:"campo-mayor", campom:"campo-menor" };
+  function _audioName(id){ return _AUMAP[id] || id; }
+
   function _plain(h){ var t=document.createElement("div"); t.innerHTML=h; return (t.textContent||t.innerText||"").replace(/\s+/g," ").trim(); }
   function _langTTS(){ return document.documentElement.lang==="en" ? "en-US" : "es-ES"; }
   function _stopAll(){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} try{ if(window.__ruAudio){ window.__ruAudio.pause(); window.__ruAudio=null; } }catch(e){} }
@@ -134,7 +139,7 @@
         }
         var fellBack=false;
         function fallback(){ if(fellBack)return; fellBack=true; sp.textContent=stop; _speakLong(_plain(it.c2), function(){ sp.textContent=idle; }); }
-        var au=new Audio("audio/"+a+".mp3");
+        var au=new Audio("audio/"+_audioName(a)+".mp3");
         window.__ruAudio=au;
         au.onended=function(){ sp.textContent=idle; };
         au.onerror=fallback;
