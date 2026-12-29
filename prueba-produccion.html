@@ -56,6 +56,9 @@
   }
   RUTA.forEach(function(r){ if (RUTA_FULL[r.id]) r.c2 = RUTA_FULL[r.id]; });
 
+  // Version del audio: cambiar cuando se regeneran los mp3, para saltar el cache del navegador.
+  var AUDIO_VER = "20261228c";
+
   // Nombres de archivo de audio: campoM/campom difieren solo por mayuscula, y Mac no las distingue.
   // Se les da un nombre distinto de verdad. Cualquier otra leccion usa su id tal cual.
   var _AUMAP = { campoM:"campo-mayor", campom:"campo-menor" };
@@ -118,7 +121,7 @@
         // empezar de cero
         var fellBack=false;
         function fallback(){ if(fellBack)return; fellBack=true; sp.textContent=pausa; _speakLong(_plain(it.c2), function(){ sp.textContent=idle; }); }
-        au=new Audio("audio/"+_audioName(a)+".mp3");
+        au=new Audio("audio/"+_audioName(a)+".mp3?v="+AUDIO_VER);
         window.__ruAudio=au;
         au.onended=function(){ sp.textContent=idle; };
         au.onerror=fallback;
