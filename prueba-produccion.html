@@ -103,19 +103,27 @@
       sp.onclick=function(){
         var e3=document.documentElement.lang==="en";
         var idle=e3?'🔊 Listen to the teacher':'🔊 Escuchar al profesor';
-        var stop=e3?'⏸ Stop':'⏸ Detener';
-        // ya sonando -> parar
-        if ((window.__ruAudio && !window.__ruAudio.paused) || (window.speechSynthesis && (speechSynthesis.speaking||speechSynthesis.pending))) {
-          _stopAll(); sp.textContent=idle; return;
+        var pausa=e3?'⏸ Pause':'⏸ Pausa';
+        var seguir=e3?'▶ Resume':'▶ Seguir';
+        var au=window.__ruAudio;
+        // mp3 sonando -> pausar (queda donde esta)
+        if (au && !au.paused && !au.ended) { au.pause(); sp.textContent=seguir; return; }
+        // mp3 pausado a mitad -> reanudar
+        if (au && au.paused && !au.ended && au.currentTime>0) { au.play(); sp.textContent=pausa; return; }
+        // voz del dispositivo (fallback) en curso -> pausar / reanudar
+        if (window.speechSynthesis) {
+          if (speechSynthesis.speaking && !speechSynthesis.paused) { speechSynthesis.pause(); sp.textContent=seguir; return; }
+          if (speechSynthesis.paused) { speechSynthesis.resume(); sp.textContent=pausa; return; }
         }
+        // empezar de cero
         var fellBack=false;
-        function fallback(){ if(fellBack)return; fellBack=true; sp.textContent=stop; _speakLong(_plain(it.c2), function(){ sp.textContent=idle; }); }
-        var au=new Audio("audio/"+_audioName(a)+".mp3");
+        function fallback(){ if(fellBack)return; fellBack=true; sp.textContent=pausa; _speakLong(_plain(it.c2), function(){ sp.textContent=idle; }); }
+        au=new Audio("audio/"+_audioName(a)+".mp3");
         window.__ruAudio=au;
         au.onended=function(){ sp.textContent=idle; };
         au.onerror=fallback;
-        sp.textContent=stop;
-        au.play().then(function(){ sp.textContent=stop; }).catch(fallback);
+        sp.textContent=pausa;
+        au.play().then(function(){ sp.textContent=pausa; }).catch(fallback);
       };
     } catch(e){}
   };
