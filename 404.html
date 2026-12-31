@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="origin">
+<meta name="robots" content="noindex">
+<title>Music Teacher</title>
+<link rel="canonical" href="https://studionoon.com.ar/musicteacher/">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1116;color:#e7ecef;font:17px/1.6 system-ui,sans-serif;text-align:center}main{padding:24px}a{color:#ff8534}</style>
+</head>
+<body>
+<main><p>Music Teacher se mudó a su nueva dirección.<br>Music Teacher has moved to its new address.</p><p><a id="ir" href="https://studionoon.com.ar/musicteacher/">studionoon.com.ar/musicteacher</a></p></main>
+<script>
+// Lleva a la dirección nueva junto con lo guardado en este navegador. No borra nada de acá.
+(function () {
+  var destino = document.getElementById('ir').href + location.search, h = location.hash.slice(1);
+  try {
+    var d = {}, n = 0;
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('lm_') === 0) { d[k] = localStorage.getItem(k); n++; } }
+    if (n) h = 'mudanza=' + encodeURIComponent(JSON.stringify(d)) + (h ? '&' + h : '');
+  } catch (_) {}
+  destino += h ? '#' + h : '';
+  document.getElementById('ir').href = destino;
+  location.replace(destino);
+})();
+</script>
+</body>
+</html>
